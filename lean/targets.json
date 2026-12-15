@@ -12,18 +12,6 @@
   "targets": {
     "proposition": {
       "kind": "open-question",
-      "state": "preparing",
-      "target_digest": "5e06c1bd242592abe7441fdab6d20492e3a1d148350635b8a9bfaa8ffdab9352",
-      "source": {
-        "revision": "fcf0fa67b6ff89ac663787435947514b1fa500c1",
-        "path": "README.md",
-        "sha256": "c60f999918134146d11a2ed3da7ef5c05978f70b728fd241034831ed36005746",
-        "authors": [
-          "Luís M. S. Russo"
-        ],
-        "locator": "Section 10, item 2, printed page 20, fixed cyclic lower levels",
-        "prior_credit": "Russo defines the cyclic schedule in Definition 3, computes its lower-call rotation in Corollary 8, gives the fixed-lower reachability criterion in Theorem 18, and identifies the greatest odd array in Proposition 21. Remark 25.3 reports success at sizes three and five and computational failure at odd sizes seven through thirty-one. The related Lean4Human proof 0C0E establishes full-cycle reachability and terminal reversal for the prescribed extremal sweep at even sizes congruent to two modulo four."
-      },
       "reading": {
         "en": {
           "statement": "Prove that for every $n$ under the assumptions, the cycle of $Z_n$ through the final position $n$ is $(n\\;n-1\\;1)$ if $n\\equiv 3\\pmod 4$ and $(n\\;n-1\\;1\\;n-2\\;2)$ if $n\\equiv 1\\pmod 4$. The listed points are pairwise distinct and are successive visits from $n$, with the last point mapping back to $n$.\n\nProve the equivalence\n$$\n\\bigl(\\exists\\,\\text{valid top schedule }s\\colon[n-1]\\to[n-1],\\\n(C_n\\circ\\theta_{n-1})^{-1}=a_n\\bigr)\n\\ \\Longleftrightarrow\\ (n=3\\lor n=5).\n$$\nIn particular, for every odd $n\\ge 7$ and every valid top schedule, that final array is unreachable.",
@@ -35,7 +23,43 @@
           "title": "固定 cyclic 下层时奇数 Heap 型枚举的最优末阵列",
           "value": "该目标要求确定固定 cyclic 下层时每个奇数规模的末位置所处的有向循环，并在所有有效顶层调度中精确刻画最优末阵列的可达性。该循环刻画两个可达的规模，并统一说明其余奇数规模的不可达性。"
         }
-      }
+      },
+      "review": {
+        "boundary_cases": "The residue-three minimum is n = 3 and the residue-one minimum is n = 5. Their cycles include the whole carrier. At n = 7 the length drops below the carrier size, and the same strict inequality holds for every larger odd size.",
+        "correspondence": {
+          "conclusion": "The quotient cycle through the top point is the stated directed three- or five-point cycle. A valid top schedule reaches the target array exactly at sizes three and five.",
+          "correspondence": "The nine excerpt pairs cover the size domain, literal lower net, top choice, block recurrence, validity and terminal array, target and quotient, the two orbit lists, the first return, and the reachability equivalence.",
+          "definitions": "Use one-based printed labels and item-to-position states. Encode the literal recursive lower call and the top block recurrence. Define the target array by odd residue, take its inverse state, and apply the inverse nth power of the lower net to form the quotient.",
+          "hypotheses": "All odd sizes n ≥ 3, the identity start, Definition 3 at every lower level, and any top partner function with all partners below the top. Validity is precisely distinct parked items.",
+          "reviewer": "site-review-ZxypgHhr2SG0cQyZI4FJAk1l1U0KroSJijVn4Oa3w5w",
+          "scope": "The odd-size result fixes every lower level to Definition 3. The question about other choices at lower levels and the separate even-size result have their own scope.",
+          "source_statement": "The frozen README makes explicit the fixed-cyclic part of Russo arXiv:2611.22780v1 §10 item 2, printed page 20. The pinned source says “and no variant for odd n ≥ 7 with the cyclic variant below it”. The README supplies two exact orbit lists together with the resulting reachability equivalence."
+        },
+        "dependencies": "The target imports Mathlib for natural arithmetic, finite types, lists, and equivalence permutations. The paper-level justification uses §3.1, Definition 3, Lemma 4, Theorem 6(ii), Corollary 8, §6.1, Theorem 18 and Proposition 21. Remark 25.3 and §9 item 5 provide finite evidence. The 0C0E result for §10 item 1 is related credit.",
+        "domains": "Natural n with n ≥ 3 and n mod 2 = 1, with states on Fin n and one-based labels shifted by one. Top schedule entries range over the first n − 1 positions for each of n − 1 independent rounds.",
+        "evidence": {
+          "audit_sha256": "d24ad736cca7dae435d5c3aa9c73f6a90161b7d95b451075e42d64c79229c389",
+          "owner_pull_request": 1,
+          "proposal_sha256": "03558afed29f807dc6482f0a90c7443e566246749ec8a78247683f3b317a1fe3"
+        },
+        "nonvacuity": "The lower net exists from the fixed recursion and the lower schedule enumerates every lower permutation. For each admissible n, Theorem 18(c) supplies valid top schedules. The two positive cases have the explicit partner lists (1, 1) and (1, 3, 2, 2).",
+        "preparer": "site-publication-fcf0fa67b6ff89ac663787435947514b1fa500c1",
+        "reviewer": "site-review-ZxypgHhr2SG0cQyZI4FJAk1l1U0KroSJijVn4Oa3w5w",
+        "source_sha256": "c60f999918134146d11a2ed3da7ef5c05978f70b728fd241034831ed36005746",
+        "target_digest": "5e06c1bd242592abe7441fdab6d20492e3a1d148350635b8a9bfaa8ffdab9352"
+      },
+      "source": {
+        "authors": [
+          "Luís M. S. Russo"
+        ],
+        "locator": "Section 10, item 2, printed page 20, fixed cyclic lower levels",
+        "path": "README.md",
+        "prior_credit": "Russo defines the cyclic schedule in Definition 3, computes its lower-call rotation in Corollary 8, gives the fixed-lower reachability criterion in Theorem 18, and identifies the greatest odd array in Proposition 21. Remark 25.3 reports success at sizes three and five and computational failure at odd sizes seven through thirty-one. The related Lean4Human proof 0C0E establishes full-cycle reachability and terminal reversal for the prescribed extremal sweep at even sizes congruent to two modulo four.",
+        "revision": "fcf0fa67b6ff89ac663787435947514b1fa500c1",
+        "sha256": "c60f999918134146d11a2ed3da7ef5c05978f70b728fd241034831ed36005746"
+      },
+      "state": "ready",
+      "target_digest": "5e06c1bd242592abe7441fdab6d20492e3a1d148350635b8a9bfaa8ffdab9352"
     }
   }
 }
