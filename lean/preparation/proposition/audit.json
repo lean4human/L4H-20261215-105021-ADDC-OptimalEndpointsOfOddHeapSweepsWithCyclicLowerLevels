@@ -1,0 +1,121 @@
+{
+  "clauses": [
+    {
+      "boundary_cases": "Three and five satisfy the hypotheses and are the smallest representatives of their respective residues. One and all even sizes are excluded.",
+      "clause": "odd-size-domain",
+      "conclusion": "The theorem covers exactly the README size domain. Permutation multiplication in the definitions applies the right factor first.",
+      "definitions": "Printed label x is represented by Fin n value x − 1, as in russoPoint. RussoState is a permutation sending each item to its current position. Its unit gives the identity initial array and its inverse gives the array.",
+      "dependencies": "Fin, Equiv.Perm and natural arithmetic supply the carrier and group operations. Russo §2 and Lemma 1 supply the interpretation.",
+      "hypotheses": "The bounds 3 ≤ n and n % 2 = 1 encode all odd integers at least three. The separate positivity argument follows from the lower bound.",
+      "nonvacuity": "Both residue classes occur arbitrarily far out, and each admitted size has a proof of positivity and an identity start.",
+      "quantifiers": "The outer universal quantifies every natural n and every proof of positivity, and both asserted conclusions are under the same two size hypotheses.",
+      "scope_and_credit": "The freeze uses Russo’s item-to-position convention and the original fixed odd-size domain.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "At n = 3 the sole nontrivial lower level is two, whose net is the swap of one and two. At n = 5 the lower level is four and its partners are (3, 2, 1).",
+      "clause": "fixed-cyclic-lower-call",
+      "conclusion": "The recursive definition computes the literal net C_n of the fixed level n − 1 call. At level one the one emission has identity net.",
+      "definitions": "The level-two and odd branches have partner one. At even levels at least four, the first and last rounds have partners k − 1 and one, with round i as partner in between. The fold applies a lower call then its following swap and the final multiplication supplies the last lower call.",
+      "dependencies": "Russo §3.1 and Definition 3 give the execution and partners. Corollary 8 identifies the net on the even level n − 1 as the forward rotation.",
+      "hypotheses": "Every active level is at most n − 1 and each selected partner is below its level. Embedding the swaps in Fin n fixes all positions above the active level.",
+      "nonvacuity": "Definition 3 determines the lower call at every admissible size, and Lemma 4 and Theorem 6(ii) give full lower enumeration.",
+      "quantifiers": "At each level from two to n − 1, each of the k − 1 rounds has a prescribed partner. The same lower call is used at every top block.",
+      "scope_and_credit": "The cyclic schedule and its rotation are Russo’s. The target encodes the literal recursion.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "The valid witness at n = 3 repeats partner one. The witness at n = 5 repeats partner two.",
+      "clause": "arbitrary-top-partners",
+      "conclusion": "Every allowable top partner list is representable, including lists with repeated partners.",
+      "definitions": "Fin (n − 1) indexes the printed rounds one through n − 1. The test on each value restricts Fin n outputs to the printed positions one through n − 1.",
+      "dependencies": "The schedule domain is the one in Russo §6.1.",
+      "hypotheses": "The range restriction is pointwise. The separate injectivity check is on parked items rather than partner choices.",
+      "nonvacuity": "The partner domain and allowed range each contain n − 1 elements and the constant-one choice is available at every allowed n.",
+      "quantifiers": "The witness ranges over every function on the n − 1 top rounds whose values are below the top position.",
+      "scope_and_credit": "The arbitrary top choice is evaluated over the fixed cyclic lower calls of §10 item 2.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "The length-zero prefix gives the initial block. The length n − 1 prefix stops just before the last lower call.",
+      "clause": "top-block-recurrence",
+      "conclusion": "The zero prefix is θ_0 and taking one further round realizes exactly the stated recurrence for θ_i.",
+      "definitions": "List.finRange supplies the rounds in increasing order. The fold starts at the identity and left multiplies the current state first by C_n and then by the physical swap.",
+      "dependencies": "Russo §6.1 and Lemma 14 give the same block formula.",
+      "hypotheses": "The fold receives the fixed lower net and the function for the top partners. The relevant prefix lengths all lie in the list’s range.",
+      "nonvacuity": "Each admissible n has all the required prefix lengths, and every admissible partner function induces this sequence.",
+      "quantifiers": "Each start θ_j is obtained from the first j top rounds, with j from zero to n − 1.",
+      "scope_and_credit": "The recurrence is Russo’s and applies to every eligible top schedule.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "Fin n includes e_0 = n and the parked item in the final block. The terminal array includes the final lower call.",
+      "clause": "validity-and-final-array",
+      "conclusion": "RussoReachable requires the exact validity criterion and pointwise equality of the final inverse state with the prescribed array.",
+      "definitions": "Applying the inverse start state to the top position gives e_j. One final lower call multiplies θ_(n−1) on the left, and the inverse of that state is the terminal array.",
+      "dependencies": "Russo §6.1 and Lemma 15 justify the distinct-block criterion. Lemma 1 identifies inverse states with emitted arrays.",
+      "hypotheses": "The lower cyclic call is valid and fixes the top. Thus the distinct-parked-item criterion is equivalent to emitting all permutations exactly once.",
+      "nonvacuity": "The small witnesses park (3, 2, 1) and (5, 4, 1, 3, 2), respectively, with all items distinct.",
+      "quantifiers": "Validity compares parked items across all n block starts. The terminal equality is imposed at every position.",
+      "scope_and_credit": "This uses Russo’s full enumeration criterion under valid fixed lower levels.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "The two minimum arrays are (3, 2, 1) and (5, 4, 3, 1, 2). At n = 5 the inverse exceptions are item one to four and item two to five.",
+      "clause": "target-array-state-and-quotient",
+      "conclusion": "russoTargetArray encodes a_n, russoTargetState encodes T_n = a_n⁻¹, and russoQuotient encodes Z_n = C_n⁻ⁿ ∘ T_n.",
+      "definitions": "The default value n − index.val is the reversal in printed labels. In residue one, the last two entries are (1, 2), so the inverse sends item one to n − 1 and item two to n. The quotient applies the inverse nth power of C_n after that inverse array.",
+      "dependencies": "Russo Proposition 21 is the parity bound and gives a_n. Theorem 18(d) supplies the order of the factors in the quotient.",
+      "hypotheses": "Odd n has residue one or three modulo four. Residue one in the domain starts at n = 5, so the exceptional items and positions are distinct.",
+      "nonvacuity": "Both branches are inverse pairs of bijective arrays on their whole carriers.",
+      "quantifiers": "The array formula is pointwise on positions. Its inverse and the quotient are pointwise on items, for each admissible n.",
+      "scope_and_credit": "The greatest odd arrays are Russo’s. The two explicit odd-size orbits are the calculation being formalized.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "At n = 3 the first list is (3, 2, 1). At n = 5 the second is (5, 4, 1, 3, 2).",
+      "clause": "orbit-lists-by-residue",
+      "conclusion": "In residue three, the quotient sends n to n − 1, n − 1 to one, and one to n. In residue one the first two steps agree, and the rest send one to n − 2, n − 2 to two, and two to n.",
+      "definitions": "The list starts at printed position n. For residue three it is (n, n − 1, 1). For residue one it is (n, n − 1, 1, n − 2, 2). The list is mapped to Fin n in order.",
+      "dependencies": "Apply the inverse rotation from Corollary 8 to each inverse array from Proposition 21.",
+      "hypotheses": "The forward lower rotation has order n − 1, fixes n, and gives C_n⁻ⁿ = C_n⁻¹.",
+      "nonvacuity": "The domain contains both branches and the lists use in-range labels even at their minima.",
+      "quantifiers": "Every allowed odd n falls in exactly one of the two residue branches.",
+      "scope_and_credit": "The directed lists refine the fixed-cyclic part of §10 item 2.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "The residue-three list has three distinct points for every n ≥ 3 in that residue. The residue-one list has five distinct points for every n ≥ 5 in that residue.",
+      "clause": "orbit-direction-and-first-return",
+      "conclusion": "The displayed list gives successive directed visits from n until the first return to n.",
+      "definitions": "Nodup asserts pairwise distinct labels. Mapping Z_n over the list gives its left rotation by one, so the final listed label maps to the initial label.",
+      "dependencies": "The computed successors and the injective one-based label encoding establish the cycle interpretation.",
+      "hypotheses": "Each orbit list is nonempty, starts at n, and is evaluated only on the allowed size domain.",
+      "nonvacuity": "The top point is in every list, and each list has the stated size.",
+      "quantifiers": "The conjunction checks every listed point and its successor under Z_n.",
+      "scope_and_credit": "This conclusion records the direction and return of Russo’s quotient cycle through the top position.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "The printed top-partner lists (1, 1) at n = 3 and (1, 3, 2, 2) at n = 5 reach their respective arrays. The first excluded size is seven.",
+      "clause": "reachability-exactly-three-or-five",
+      "conclusion": "At n = 3 and n = 5 the displayed cycle uses the whole carrier. At every allowed n ≥ 7 its length is strictly less than n, which rules out every valid top schedule for that target.",
+      "definitions": "RussoReachable expresses a valid schedule ending at a_n. Theorem 18(d) rewrites this as Z_n being an n-cycle, equivalently having a cycle of length n through n.",
+      "dependencies": "Theorem 18(a), (c) and (d) give reconstruction, existence of valid top choices, and the reachability criterion. Corollary 8 and Proposition 21 give its inputs.",
+      "hypotheses": "The criterion applies to the fixed C_n and permutation T_n, and the computed cycle lengths are three and five in the respective residue classes.",
+      "nonvacuity": "Both endpoint witnesses are valid. Theorem 18(c) also gives valid top schedules at every allowed n, including the sizes where the prescribed array is unreachable.",
+      "quantifiers": "For each odd n ≥ 3, existence of a valid top schedule reaching the array is equivalent to n being three or five. Hence the impossibility at every odd n ≥ 7 covers every valid top schedule.",
+      "scope_and_credit": "Remark 25.3 and §9 item 5 credit the finite evidence at sizes three, five, and the odd sizes seven through thirty-one. The uniform classification concerns fixed cyclic lower levels. The related 0C0E result treats the different even residue-two construction of §10 item 1.",
+      "verdict": "matches"
+    }
+  ],
+  "disposition": "supported",
+  "omitted_source_clauses": [],
+  "proposal_digest": "03558afed29f807dc6482f0a90c7443e566246749ec8a78247683f3b317a1fe3",
+  "repository": "lean4human/L4H-20261215-105021-ADDC-OptimalEndpointsOfOddHeapSweepsWithCyclicLowerLevels",
+  "reviewer_operation": "site-review-ZxypgHhr2SG0cQyZI4FJAk1l1U0KroSJijVn4Oa3w5w",
+  "schema": "mathesis.paper-target-audit.v1",
+  "source_completeness_argument": "The frozen README statement and assumptions correspond to the original fixed odd-size coordinates of Russo, arXiv:2611.22780v1, §10 item 2, printed page 20. The operative source phrase is “and no variant for odd n ≥ 7 with the cyclic variant below it”. The neighboring open question asks about other lower levels. Definition 3 on page 8 fixes the lower partners, Corollary 8 on page 10 gives the forward rotation, §6.1 on pages 13–14 gives validity, Theorem 18 on pages 14–15 gives the fixed-lower reachability test, and Proposition 21 on page 16 provides the two greatest odd arrays. Remark 25.3 on page 18 reports successes at three and five and computational failure at odd sizes seven through thirty-one, with §9 item 5 on page 19 describing that check. Definition 22 is for even sizes. The 0C0E citation gives related credit for the prescribed even residue-two sweep from §10 item 1. Independently, since the cyclic lower net has order n − 1, the quotient is the inverse lower rotation applied after the target state. Direct substitution gives the two directed cycles for every allowed odd size. They fill the carrier exactly at three and five. Theorem 18(d) then gives the equivalence over arbitrary valid top schedules and the universal obstruction for odd n ≥ 7. The English and Chinese publication statements preserve the same recurrence, orbit formulas, endpoint arrays, equivalence, and quantifier.",
+  "source_digest": "c60f999918134146d11a2ed3da7ef5c05978f70b728fd241034831ed36005746",
+  "target_id": "proposition"
+}

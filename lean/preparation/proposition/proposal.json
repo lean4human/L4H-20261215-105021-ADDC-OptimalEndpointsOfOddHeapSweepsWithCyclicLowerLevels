@@ -1,0 +1,123 @@
+{
+  "clauses": [
+    {
+      "excerpt": "Let $n\\ge 3$ be any odd integer and set $[n]=\\{1,\\ldots,n\\}$. Start at the array $(1,\\ldots,n)$. A state maps items to current positions, composition acts from right to left, and the array is the inverse state.",
+      "id": "odd-size-domain",
+      "lean_fragment": "  ∀ (n : ℕ) (hn : 0 < n), 3 ≤ n → n % 2 = 1 →",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "At level $k$, call level $k-1$ first. For $i=1,\\ldots,k-1$, swap positions $s_k(i)$ and $k$ and then call level $k-1$. Level $1$ emits the current full array. Fix levels $2$ through $n-1$ to Definition 3. The partner list is $s_2=(1)$ at level $2$, all partners are $1$ at odd $k\\ge 3$, and the partner list at even $k\\ge 4$ is $(k-1,2,3,\\ldots,k-2,1)$. Let $C_n$ be the net state of this literal complete call at level $n-1$, fixing $n$ in $[n]$.",
+      "id": "fixed-cyclic-lower-call",
+      "lean_fragment": "/-- Definition 3 in printed, one-based positions and rounds. -/\nprivate def russoCyclicPartner (level round : ℕ) : ℕ :=\n  if level = 2 ∨ level % 2 = 1 then 1\n  else if round = 1 then level - 1\n  else if round = level - 1 then 1\n  else round\n\n/-- Start of block `j`, after `j` lower calls and their interleaved swaps. -/\nprivate def russoBlockStart {n rounds : ℕ} (top : Fin n) (lower : RussoState n)\n    (partners : Fin rounds → Fin n) (j : ℕ) : RussoState n :=\n  ((List.finRange rounds).take j).foldl\n    (fun start round => Equiv.swap (partners round) top * lower * start) 1\n\n/-- Net of a literal cyclic call restricted to the first `level` positions. -/\nprivate def russoCyclicNet (n : ℕ) (hn : 0 < n) : ℕ → RussoState n\n  | 0 => 1\n  | rounds + 1 =>\n      let lower := russoCyclicNet n hn rounds\n      let top := russoPoint n hn (rounds + 1)\n      let partners : Fin rounds → Fin n :=\n        fun i => russoPoint n hn (russoCyclicPartner (rounds + 1) (i.val + 1))\n      lower * russoBlockStart top lower partners rounds",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Allow any top partner function $s\\colon[n-1]\\to[n-1]$, including repeated partners. Define",
+      "id": "arbitrary-top-partners",
+      "lean_fragment": "  ∃ partners : Fin (n - 1) → Fin n,\n    (∀ i, (partners i).val < n - 1) ∧",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "\\theta_0=\\mathrm{id},\\qquad\n\\theta_i=(s(i)\\;n)\\circ C_n\\circ\\theta_{i-1}\\quad(1\\le i\\le n-1),\\qquad",
+      "id": "top-block-recurrence",
+      "lean_fragment": "private def russoBlockStart {n rounds : ℕ} (top : Fin n) (lower : RussoState n)\n    (partners : Fin rounds → Fin n) (j : ℕ) : RussoState n :=\n  ((List.finRange rounds).take j).foldl\n    (fun start round => Equiv.swap (partners round) top * lower * start) 1",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "e_j=\\theta_j^{-1}(n)\\quad(0\\le j\\le n-1).\n$$\nUnder Section 6.1, the top schedule is valid exactly when $e_0,\\ldots,e_{n-1}$ are pairwise distinct. The fixed lower schedule is valid, so this is equivalent to emitting each permutation exactly once. The final array is $(C_n\\circ\\theta_{n-1})^{-1}$.",
+      "id": "validity-and-final-array",
+      "lean_fragment": "/-- Distinct parked items are equivalent to full enumeration by §6.1,\nsince the lower cyclic schedule is valid. -/\nprivate def RussoReachable (n : ℕ) (hn : 0 < n) : Prop :=\n  let lower := russoCyclicNet n hn (n - 1)\n  let top := russoPoint n hn n\n  ∃ partners : Fin (n - 1) → Fin n,\n    (∀ i, (partners i).val < n - 1) ∧\n    Function.Injective (fun j : Fin n => (russoBlockStart top lower partners j.val).symm top) ∧\n    (∀ position : Fin n,\n      (lower * russoBlockStart top lower partners (n - 1)).symm position =\n        russoTargetArray n hn position)",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Let $a_n$ be the lexicographically greatest odd array of Proposition 21. For $n\\equiv 3\\pmod 4$, $a_n=(n,n-1,\\ldots,2,1)$. For $n\\equiv 1\\pmod 4$, $a_n=(n,n-1,\\ldots,3,1,2)$. Put $T_n=a_n^{-1}$ and $Z_n=C_n^{-n}\\circ T_n$.",
+      "id": "target-array-state-and-quotient",
+      "lean_fragment": "private def russoTargetArray (n : ℕ) (hn : 0 < n) (position : Fin n) : Fin n :=\n  if n % 4 = 1 ∧ position.val = n - 2 then russoPoint n hn 1\n  else if n % 4 = 1 ∧ position.val = n - 1 then russoPoint n hn 2\n  else russoPoint n hn (n - position.val)\n\n/-- The inverse of the target array on the stated odd sizes. -/\nprivate def russoTargetState (n : ℕ) (hn : 0 < n) (item : Fin n) : Fin n :=\n  if n % 4 = 1 ∧ item.val = 0 then russoPoint n hn (n - 1)\n  else if n % 4 = 1 ∧ item.val = 1 then russoPoint n hn n\n  else russoPoint n hn (n - item.val)\n\nprivate def russoQuotient (n : ℕ) (hn : 0 < n) (item : Fin n) : Fin n :=\n  ((russoCyclicNet n hn (n - 1)) ^ n).symm (russoTargetState n hn item)",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Prove that for every $n$ under the assumptions, the cycle of $Z_n$ through the final position $n$ is $(n\\;n-1\\;1)$ if $n\\equiv 3\\pmod 4$ and $(n\\;n-1\\;1\\;n-2\\;2)$ if $n\\equiv 1\\pmod 4$.",
+      "id": "orbit-lists-by-residue",
+      "lean_fragment": "private def russoTopOrbit (n : ℕ) (hn : 0 < n) : List (Fin n) :=\n  (if n % 4 = 3 then [n, n - 1, 1] else [n, n - 1, 1, n - 2, 2]).map (russoPoint n hn)",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "The listed points are pairwise distinct and are successive visits from $n$, with the last point mapping back to $n$.",
+      "id": "orbit-direction-and-first-return",
+      "lean_fragment": "    let orbit := russoTopOrbit n hn\n    orbit.Nodup ∧ orbit.map (russoQuotient n hn) = orbit.drop 1 ++ orbit.take 1 ∧",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Prove the equivalence\n$$\n\\bigl(\\exists\\,\\text{valid top schedule }s\\colon[n-1]\\to[n-1],\\\n(C_n\\circ\\theta_{n-1})^{-1}=a_n\\bigr)\n\\ \\Longleftrightarrow\\ (n=3\\lor n=5).\n$$\nIn particular, for every odd $n\\ge 7$ and every valid top schedule, that final array is unreachable.",
+      "id": "reachability-exactly-three-or-five",
+      "lean_fragment": "      (RussoReachable n hn ↔ n = 3 ∨ n = 5)",
+      "source": "README.md"
+    }
+  ],
+  "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+  },
+  "kind": "open-question",
+  "producer_operation": "site-publication-fcf0fa67b6ff89ac663787435947514b1fa500c1",
+  "reading": {
+    "en": {
+      "contribution": "This target states the exact directed cycle through the last position in each odd residue class and characterizes when the greatest odd array can be reached. It establishes the scope of the fixed-cyclic subquestion over every valid top schedule, with sizes three and five as the two attainable cases.",
+      "credit": "Luís M. S. Russo supplies the cyclic schedule, its even-level rotation, the fixed-lower reachability criterion, the greatest odd array, and the finite results in Remark 25.3. Section 10 item 2 is the origin of the fixed-cyclic question. Lean4Human 0C0E is a related result for the even residue-two case of item 1.",
+      "motivation": "Heap-type generation lists all permutations by single swaps. The final arrangement is constrained by parity, and Russo asks how that constraint interacts with the cyclic lower calls at odd sizes.",
+      "statement": "Prove that for every $n$ under the assumptions, the cycle of $Z_n$ through the final position $n$ is $(n\\;n-1\\;1)$ if $n\\equiv 3\\pmod 4$ and $(n\\;n-1\\;1\\;n-2\\;2)$ if $n\\equiv 1\\pmod 4$. The listed points are pairwise distinct and are successive visits from $n$, with the last point mapping back to $n$.\n\nProve the equivalence\n$$\n\\bigl(\\exists\\,\\text{valid top schedule }s\\colon[n-1]\\to[n-1],\\\n(C_n\\circ\\theta_{n-1})^{-1}=a_n\\bigr)\n\\ \\Longleftrightarrow\\ (n=3\\lor n=5).\n$$\nIn particular, for every odd $n\\ge 7$ and every valid top schedule, that final array is unreachable.",
+      "title": "Optimal endpoints of odd Heap-type sweeps with cyclic lower levels"
+    },
+    "zh": {
+      "contribution": "该命题给出两个奇数剩余类中经过末位置的精确有向循环，并刻画字典序最大的奇排列数组何时可达。在固定循环下层这一子问中，可达性考察所有有效顶层调度，可达的规模恰为三和五。",
+      "credit": "Luís M. S. Russo 给出了循环调度、偶数层的净旋转、固定下层时的可达判据、字典序最大的奇排列数组，以及评注 25.3 的有限规模结果。固定循环下层的问题出自第 10 节第 2 项。Lean4Human 的 0C0E 是第 1 项中偶数规模模四余二情形的相关结果。",
+      "motivation": "Heap 型枚举每次只交换两个位置，依次生成全部排列。奇偶性限制了可能的末阵列。Russo 追问在奇数规模且下层固定为循环调度时，这一限制如何影响可达性。",
+      "statement": "证明对每个满足假设的 $n$，当 $n\\equiv 3\\pmod 4$ 时，$Z_n$ 中经过末位置 $n$ 的循环为 $(n\\;n-1\\;1)$，当 $n\\equiv 1\\pmod 4$ 时为 $(n\\;n-1\\;1\\;n-2\\;2)$。所列点两两不同，依次为从 $n$ 出发的连续访问，末点下一步返回 $n$。\n\n证明下列充要关系。存在有效的顶层调度 $s\\colon[n-1]\\to[n-1]$ 使得\n$$\n(C_n\\circ\\theta_{n-1})^{-1}=a_n\n$$\n当且仅当 $n=3\\lor n=5$。特别地，对每个奇数 $n\\ge 7$ 和每个有效顶层调度，该末阵列都无法达到。",
+      "title": "固定 cyclic 下层时奇数 Heap 型枚举的最优末阵列"
+    }
+  },
+  "repository": "lean4human/L4H-20261215-105021-ADDC-OptimalEndpointsOfOddHeapSweepsWithCyclicLowerLevels",
+  "review_scope": {
+    "boundary_cases": "The residue-three minimum is n = 3 and the residue-one minimum is n = 5. Their cycles include the whole carrier. At n = 7 the length drops below the carrier size, and the same strict inequality holds for every larger odd size.",
+    "correspondence": {
+      "conclusion": "The quotient cycle through the top point is the stated directed three- or five-point cycle. A valid top schedule reaches the target array exactly at sizes three and five.",
+      "correspondence": "The nine excerpt pairs cover the size domain, literal lower net, top choice, block recurrence, validity and terminal array, target and quotient, the two orbit lists, the first return, and the reachability equivalence.",
+      "definitions": "Use one-based printed labels and item-to-position states. Encode the literal recursive lower call and the top block recurrence. Define the target array by odd residue, take its inverse state, and apply the inverse nth power of the lower net to form the quotient.",
+      "hypotheses": "All odd sizes n ≥ 3, the identity start, Definition 3 at every lower level, and any top partner function with all partners below the top. Validity is precisely distinct parked items.",
+      "reviewer": "site-review-ZxypgHhr2SG0cQyZI4FJAk1l1U0KroSJijVn4Oa3w5w",
+      "scope": "The odd-size result fixes every lower level to Definition 3. The question about other choices at lower levels and the separate even-size result have their own scope.",
+      "source_statement": "The frozen README makes explicit the fixed-cyclic part of Russo arXiv:2611.22780v1 §10 item 2, printed page 20. The pinned source says “and no variant for odd n ≥ 7 with the cyclic variant below it”. The README supplies two exact orbit lists together with the resulting reachability equivalence."
+    },
+    "dependencies": "The target imports Mathlib for natural arithmetic, finite types, lists, and equivalence permutations. The paper-level justification uses §3.1, Definition 3, Lemma 4, Theorem 6(ii), Corollary 8, §6.1, Theorem 18 and Proposition 21. Remark 25.3 and §9 item 5 provide finite evidence. The 0C0E result for §10 item 1 is related credit.",
+    "domains": "Natural n with n ≥ 3 and n mod 2 = 1, with states on Fin n and one-based labels shifted by one. Top schedule entries range over the first n − 1 positions for each of n − 1 independent rounds.",
+    "nonvacuity": "The lower net exists from the fixed recursion and the lower schedule enumerates every lower permutation. For each admissible n, Theorem 18(c) supplies valid top schedules. The two positive cases have the explicit partner lists (1, 1) and (1, 3, 2, 2).",
+    "preparer": "site-publication-fcf0fa67b6ff89ac663787435947514b1fa500c1",
+    "reviewer": "site-review-ZxypgHhr2SG0cQyZI4FJAk1l1U0KroSJijVn4Oa3w5w",
+    "source_sha256": "c60f999918134146d11a2ed3da7ef5c05978f70b728fd241034831ed36005746",
+    "target_digest": "5e06c1bd242592abe7441fdab6d20492e3a1d148350635b8a9bfaa8ffdab9352"
+  },
+  "schema": "mathesis.paper-target-proposal.v1",
+  "source": {
+    "authors": [
+      "Luís M. S. Russo"
+    ],
+    "locator": "Section 10, item 2, printed page 20, fixed cyclic lower levels",
+    "path": "README.md",
+    "prior_credit": "Russo defines the cyclic schedule in Definition 3, computes its lower-call rotation in Corollary 8, gives the fixed-lower reachability criterion in Theorem 18, and identifies the greatest odd array in Proposition 21. Remark 25.3 reports success at sizes three and five and computational failure at odd sizes seven through thirty-one. The related Lean4Human proof 0C0E establishes full-cycle reachability and terminal reversal for the prescribed extremal sweep at even sizes congruent to two modulo four.",
+    "revision": "fcf0fa67b6ff89ac663787435947514b1fa500c1",
+    "sha256": "c60f999918134146d11a2ed3da7ef5c05978f70b728fd241034831ed36005746"
+  },
+  "source_digest": "c60f999918134146d11a2ed3da7ef5c05978f70b728fd241034831ed36005746",
+  "sources": {
+    "README.md": {
+      "sha256": "c60f999918134146d11a2ed3da7ef5c05978f70b728fd241034831ed36005746"
+    }
+  },
+  "target": {
+    "lean": "import Mathlib\n\n/-!\nDraft target for Russo, arXiv:2611.22780v1, §10 item 2, printed page 20.\nThe proposition below states the fixed-cyclic lower-level question.\n-/\n\nprivate abbrev RussoState (n : ℕ) := Equiv.Perm (Fin n)\n\n/-- Convert a printed label in the range from one through `n` to a `Fin n` point. -/\nprivate def russoPoint (n : ℕ) (hn : 0 < n) (label : ℕ) : Fin n :=\n  ⟨(label - 1) % n, Nat.mod_lt _ hn⟩\n\n/-- Definition 3 in printed, one-based positions and rounds. -/\nprivate def russoCyclicPartner (level round : ℕ) : ℕ :=\n  if level = 2 ∨ level % 2 = 1 then 1\n  else if round = 1 then level - 1\n  else if round = level - 1 then 1\n  else round\n\n/-- Start of block `j`, after `j` lower calls and their interleaved swaps. -/\nprivate def russoBlockStart {n rounds : ℕ} (top : Fin n) (lower : RussoState n)\n    (partners : Fin rounds → Fin n) (j : ℕ) : RussoState n :=\n  ((List.finRange rounds).take j).foldl\n    (fun start round => Equiv.swap (partners round) top * lower * start) 1\n\n/-- Net of a literal cyclic call restricted to the first `level` positions. -/\nprivate def russoCyclicNet (n : ℕ) (hn : 0 < n) : ℕ → RussoState n\n  | 0 => 1\n  | rounds + 1 =>\n      let lower := russoCyclicNet n hn rounds\n      let top := russoPoint n hn (rounds + 1)\n      let partners : Fin rounds → Fin n :=\n        fun i => russoPoint n hn (russoCyclicPartner (rounds + 1) (i.val + 1))\n      lower * russoBlockStart top lower partners rounds\n\n/-- The array in Proposition 21, viewed as a position-to-item function. -/\nprivate def russoTargetArray (n : ℕ) (hn : 0 < n) (position : Fin n) : Fin n :=\n  if n % 4 = 1 ∧ position.val = n - 2 then russoPoint n hn 1\n  else if n % 4 = 1 ∧ position.val = n - 1 then russoPoint n hn 2\n  else russoPoint n hn (n - position.val)\n\n/-- The inverse of the target array on the stated odd sizes. -/\nprivate def russoTargetState (n : ℕ) (hn : 0 < n) (item : Fin n) : Fin n :=\n  if n % 4 = 1 ∧ item.val = 0 then russoPoint n hn (n - 1)\n  else if n % 4 = 1 ∧ item.val = 1 then russoPoint n hn n\n  else russoPoint n hn (n - item.val)\n\nprivate def russoQuotient (n : ℕ) (hn : 0 < n) (item : Fin n) : Fin n :=\n  ((russoCyclicNet n hn (n - 1)) ^ n).symm (russoTargetState n hn item)\n\n/-- Successive visits from the top point, through the last point before return. -/\nprivate def russoTopOrbit (n : ℕ) (hn : 0 < n) : List (Fin n) :=\n  (if n % 4 = 3 then [n, n - 1, 1] else [n, n - 1, 1, n - 2, 2]).map (russoPoint n hn)\n\n/-- Distinct parked items are equivalent to full enumeration by §6.1,\nsince the lower cyclic schedule is valid. -/\nprivate def RussoReachable (n : ℕ) (hn : 0 < n) : Prop :=\n  let lower := russoCyclicNet n hn (n - 1)\n  let top := russoPoint n hn n\n  ∃ partners : Fin (n - 1) → Fin n,\n    (∀ i, (partners i).val < n - 1) ∧\n    Function.Injective (fun j : Fin n => (russoBlockStart top lower partners j.val).symm top) ∧\n    (∀ position : Fin n,\n      (lower * russoBlockStart top lower partners (n - 1)).symm position =\n        russoTargetArray n hn position)\n\ndef wishpool_target_prop : Prop :=\n  ∀ (n : ℕ) (hn : 0 < n), 3 ≤ n → n % 2 = 1 →\n    let orbit := russoTopOrbit n hn\n    orbit.Nodup ∧ orbit.map (russoQuotient n hn) = orbit.drop 1 ++ orbit.take 1 ∧\n      (RussoReachable n hn ↔ n = 3 ∨ n = 5)\n\n",
+    "state": "preparing",
+    "target_digest": "5e06c1bd242592abe7441fdab6d20492e3a1d148350635b8a9bfaa8ffdab9352"
+  },
+  "target_id": "proposition"
+}
